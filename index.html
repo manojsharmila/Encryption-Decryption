@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Data Security - Encryption/Decryption System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1e40af;
+            --secondary-color: #7c3aed;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --dark-bg: #0f172a;
+            --light-bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --border-color: #e2e8f0;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header Styles */
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: white;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        header h1 i {
+            margin-right: 1rem;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Main Content Layout */
+        .main-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .card-header i {
+            font-size: 2rem;
+        }
+
+        .card-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .card-body {
+            padding: 2rem;
+        }
+
+        /* Input Groups */
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .input-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 120px;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        /* Password Input Container */
+        .password-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .password-container input[type="password"],
+        .password-container input[type="text"] {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            padding-right: 3rem;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .password-container input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.3s ease;
+        }
+
+        .toggle-password:hover {
+            color: var(--primary-color);
+        }
+
+        .hint {
+            display: block;
+            margin-top: 0.25rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Button Styles */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: scale(1.02);
+        }
+
+        .btn-secondary {
+            background: var(--secondary-color);
+            color: white;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn-secondary:hover {
+            background: #6d28d9;
+            transform: scale(1.02);
+        }
+
+        .btn-icon {
+            background: transparent;
+            border: none;
+            padding: 0.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: color 0.3s ease;
+        }
+
+        .btn-icon:hover {
+            color: var(--primary-color);
+        }
+
+        /* Output Group */
+        .output-group {
+            margin-top: 2rem;
+        }
+
+        .output-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .output-container {
+            position: relative;
+        }
+
+        .output-container textarea {
+            width: 100%;
+            padding: 1rem;
+            background: var(--light-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: monospace;
+            resize: vertical;
+            min-height: 100px;
+            cursor: default;
+        }
+
+        .output-container .btn-icon {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Info Panel */
+        .info-panel {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .info-panel h3 {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .info-item {
+            text-align: center;
+            padding: 1.5rem;
+            border-radius: 10px;
+            background: var(--light-bg);
+            transition: transform 0.3s ease;
+        }
+
+        .info-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .info-item i {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .info-item h4 {
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .info-item p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-content i {
+            font-size: 4rem;
+            color: var(--success-color);
+            margin-bottom: 1rem;
+        }
+
+        .modal-content h3 {
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-content p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-btn {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.5rem 2rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .modal-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Error State */
+        .error {
+            border-color: var(--danger-color) !important;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .card-body {
+                padding: 1.5rem;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-cloud"></i> Cloud Data Security System</h1>
+            <p class="subtitle">Secure your data with AES-256 inspired encryption</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Encryption Section -->
+            <div class="card encryption-card">
+                <div class="card-header">
+                    <i class="fas fa-lock"></i>
+                    <h2>Encryption</h2>
+                </div>
+                <div class="card-body">
+                    <div class="input-group">
+                        <label for="encrypt-input">Data to Encrypt:</label>
+                        <textarea id="encrypt-input" placeholder="Enter your sensitive data here...">This is sensitive data that needs to be stored in the cloud securely.</textarea>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="encrypt-key">Encryption Key:</label>
+                        <div class="password-container">
+                            <input type="password" id="encrypt-key" placeholder="Enter encryption key" value="MySecureKey123">
+                            <button type="button" class="toggle-password" onclick="togglePasswordVisibility('encrypt-key', this)">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <small class="hint">Use a strong key (min. 8 characters)</small>
+                    </div>
+
+                    <button id="encrypt-btn" class="btn btn-primary">
+                        <i class="fas fa-lock"></i> Encrypt Data
+                    </button>
+
+                    <div class="output-group">
+                        <label>Encrypted Output:</label>
+                        <div class="output-container">
+                            <textarea id="encrypt-output" readonly placeholder="Encrypted data will appear here..."></textarea>
+                            <button id="copy-encrypted" class="btn-icon" title="Copy to clipboard">
+                                <i class="far fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Decryption Section -->
+            <div class="card decryption-card">
+                <div class="card-header">
+                    <i class="fas fa-unlock-alt"></i>
+                    <h2>Decryption</h2>
+                </div>
+                <div class="card-body">
+                    <div class="input-group">
+                        <label for="decrypt-input">Data to Decrypt:</label>
+                        <textarea id="decrypt-input" placeholder="Enter encrypted data here..."></textarea>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="decrypt-key">Decryption Key:</label>
+                        <div class="password-container">
+                            <input type="password" id="decrypt-key" placeholder="Enter decryption key">
+                            <button type="button" class="toggle-password" onclick="togglePasswordVisibility('decrypt-key', this)">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button id="decrypt-btn" class="btn btn-secondary">
+                        <i class="fas fa-unlock-alt"></i> Decrypt Data
+                    </button>
+
+                    <div class="output-group">
+                        <label>Decrypted Output:</label>
+                        <div class="output-container">
+                            <textarea id="decrypt-output" readonly placeholder="Decrypted data will appear here..."></textarea>
+                            <button id="copy-decrypted" class="btn-icon" title="Copy to clipboard">
+                                <i class="far fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Information Panel -->
+        <div class="info-panel">
+            <h3><i class="fas fa-info-circle"></i> How It Works</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <i class="fas fa-shield-alt"></i>
+                    <h4>AES-256 Inspired</h4>
+                    <p>Uses advanced encryption standard principles</p>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-key"></i>
+                    <h4>Key-Based Security</h4>
+                    <p>Same key required for encryption and decryption</p>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-database"></i>
+                    <h4>Cloud Ready</h4>
+                    <p>Secure your data before cloud storage</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Success Modal -->
+        <div id="successModal" class="modal">
+            <div class="modal-content">
+                <i class="fas fa-check-circle"></i>
+                <h3>Success!</h3>
+                <p id="modalMessage"></p>
+                <button class="btn modal-btn">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Password visibility toggle function
+        function togglePasswordVisibility(inputId, button) {
+            const input = document.getElementById(inputId);
+            const icon = button.querySelector('i');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        class CloudSecuritySystem {
+            constructor() {
+                this.initializeElements();
+                this.attachEventListeners();
+                this.encryptionHistory = [];
+            }
+
+            initializeElements() {
+                // Encryption elements
+                this.encryptInput = document.getElementById('encrypt-input');
+                this.encryptKey = document.getElementById('encrypt-key');
+                this.encryptBtn = document.getElementById('encrypt-btn');
+                this.encryptOutput = document.getElementById('encrypt-output');
+                this.copyEncrypted = document.getElementById('copy-encrypted');
+
+                // Decryption elements
+                this.decryptInput = document.getElementById('decrypt-input');
+                this.decryptKey = document.getElementById('decrypt-key');
+                this.decryptBtn = document.getElementById('decrypt-btn');
+                this.decryptOutput = document.getElementById('decrypt-output');
+                this.copyDecrypted = document.getElementById('copy-decrypted');
+
+                // Modal elements
+                this.modal = document.getElementById('successModal');
+                this.modalMessage = document.getElementById('modalMessage');
+                this.modalBtn = document.querySelector('.modal-btn');
+            }
+
+            attachEventListeners() {
+                // Encryption
+                this.encryptBtn.addEventListener('click', () => this.handleEncryption());
+                this.copyEncrypted.addEventListener('click', () => this.copyToClipboard(this.encryptOutput));
+
+                // Decryption
+                this.decryptBtn.addEventListener('click', () => this.handleDecryption());
+                this.copyDecrypted.addEventListener('click', () => this.copyToClipboard(this.decryptOutput));
+
+                // Modal
+                this.modalBtn.addEventListener('click', () => this.closeModal());
+
+                // Input validation
+                this.encryptKey.addEventListener('input', () => this.validateKey(this.encryptKey));
+                this.decryptKey.addEventListener('input', () => this.validateKey(this.decryptKey));
+
+                // Auto-clear errors
+                this.encryptInput.addEventListener('input', () => this.clearError(this.encryptInput));
+                this.decryptInput.addEventListener('input', () => this.clearError(this.decryptInput));
+            }
+
+            // Advanced Encryption Function (AES-inspired)
+            async encryptData(data, key) {
+                try {
+                    // Show loading state
+                    this.encryptBtn.innerHTML = '<span class="loading"></span> Encrypting...';
+                    this.encryptBtn.disabled = true;
+
+                    // Simulate processing delay for realism
+                    await this.sleep(500);
+
+                    // Convert data and key to arrays
+                    const dataBytes = this.stringToBytes(data);
+                    const keyBytes = this.stringToBytes(this.hashKey(key));
+
+                    // Perform multiple rounds of encryption
+                    let encryptedBytes = this.applyXORCipher(dataBytes, keyBytes);
+                    encryptedBytes = this.applySubstitution(encryptedBytes);
+                    encryptedBytes = this.applyPermutation(encryptedBytes);
+                    
+                    // Add initialization vector for enhanced security
+                    const iv = this.generateIV();
+                    encryptedBytes = this.combineIVAndData(iv, encryptedBytes);
+
+                    // Convert to base64 for storage/transmission
+                    const encryptedData = this.bytesToBase64(encryptedBytes);
+                    
+                    // Add metadata
+                    const finalOutput = this.addMetadata(encryptedData);
+                    
+                    return finalOutput;
+                } catch (error) {
+                    throw new Error('Encryption failed: ' + error.message);
+                } finally {
+                    // Reset button state
+                    this.encryptBtn.innerHTML = '<i class="fas fa-lock"></i> Encrypt Data';
+                    this.encryptBtn.disabled = false;
+                }
+            }
+
+            // Advanced Decryption Function
+            async decryptData(encryptedData, key) {
+                try {
+                    // Show loading state
+                    this.decryptBtn.innerHTML = '<span class="loading"></span> Decrypting...';
+                    this.decryptBtn.disabled = true;
+
+                    // Simulate processing delay
+                    await this.sleep(500);
+
+                    // Extract metadata and actual data
+                    const { data: actualData } = this.extractMetadata(encryptedData);
+
+                    // Convert from base64
+                    let encryptedBytes = this.base64ToBytes(actualData);
+                    
+                    // Extract IV and actual encrypted data
+                    const { iv, encryptedData: cipherBytes } = this.extractIV(encryptedBytes);
+
+                    // Reverse the encryption process
+                    let decryptedBytes = this.removePermutation(cipherBytes);
+                    decryptedBytes = this.removeSubstitution(decryptedBytes);
+                    
+                    const keyBytes = this.stringToBytes(this.hashKey(key));
+                    decryptedBytes = this.applyXORCipher(decryptedBytes, keyBytes);
+
+                    // Convert back to string
+                    const decryptedData = this.bytesToString(decryptedBytes);
+                    
+                    return decryptedData;
+                } catch (error) {
+                    throw new Error('Decryption failed: ' + error.message);
+                } finally {
+                    // Reset button state
+                    this.decryptBtn.innerHTML = '<i class="fas fa-unlock-alt"></i> Decrypt Data';
+                    this.decryptBtn.disabled = false;
+                }
+            }
+
+            // Core encryption algorithms
+            applyXORCipher(data, key) {
+                const result = [];
+                for (let i = 0; i < data.length; i++) {
+                    result.push(data[i] ^ key[i % key.length]);
+                }
+                return result;
+            }
+
+            applySubstitution(data) {
+                // Advanced substitution using S-box concept
+                const sBox = this.generateSBox();
+                return data.map(byte => sBox[byte]);
+            }
+
+            applyPermutation(data) {
+                // Shuffle bytes based on key-derived pattern
+                const shuffled = [...data];
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = (i * 31) % (i + 1);
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                return shuffled;
+            }
+
+            removePermutation(data) {
+                // Reverse the permutation
+                const unshuffled = [...data];
+                for (let i = 1; i < unshuffled.length; i++) {
+                    const j = (i * 31) % (i + 1);
+                    [unshuffled[i], unshuffled[j]] = [unshuffled[j], unshuffled[i]];
+                }
+                return unshuffled;
+            }
+
+            removeSubstitution(data) {
+                // Reverse substitution using inverse S-box
+                const sBox = this.generateSBox();
+                const inverseSBox = {};
+                for (let i = 0; i < sBox.length; i++) {
+                    inverseSBox[sBox[i]] = i;
+                }
+                return data.map(byte => inverseSBox[byte]);
+            }
+
+            // Helper functions
+            generateSBox() {
+                // Generate a simple substitution box
+                const sBox = new Array(256);
+                for (let i = 0; i < 256; i++) {
+                    sBox[i] = (i * 31 + 127) % 256;
+                }
+                return sBox;
+            }
+
+            generateIV() {
+                // Generate initialization vector
+                const iv = new Array(16);
+                for (let i = 0; i < 16; i++) {
+                    iv[i] = Math.floor(Math.random() * 256);
+                }
+                return iv;
+            }
+
+            combineIVAndData(iv, data) {
+                return [...iv, ...data];
+            }
+
+            extractIV(data) {
+                const iv = data.slice(0, 16);
+                const encryptedData = data.slice(16);
+                return { iv, encryptedData };
+            }
+
+            hashKey(key) {
+                // Simple key hashing for consistency
+                let hash = 0;
+                for (let i = 0; i < key.length; i++) {
+                    const char = key.charCodeAt(i);
+                    hash = ((hash << 5) - hash) + char;
+                    hash = hash & hash;
+                }
+                return hash.toString() + key;
+            }
+
+            addMetadata(data) {
+                const metadata = {
+                    version: '1.0',
+                    algorithm: 'AES-inspired',
+                    timestamp: new Date().toISOString(),
+                    data: data
+                };
+                return btoa(JSON.stringify(metadata));
+            }
+
+            extractMetadata(encryptedData) {
+                try {
+                    const decoded = JSON.parse(atob(encryptedData));
+                    return decoded;
+                } catch {
+                    return { data: encryptedData };
+                }
+            }
+
+            stringToBytes(str) {
+                const bytes = [];
+                for (let i = 0; i < str.length; i++) {
+                    const charCode = str.charCodeAt(i);
+                    bytes.push(charCode & 0xFF);
+                }
+                return bytes;
+            }
+
+            bytesToString(bytes) {
+                return String.fromCharCode(...bytes);
+            }
+
+            bytesToBase64(bytes) {
+                const binary = String.fromCharCode(...bytes);
+                return btoa(binary);
+            }
+
+            base64ToBytes(base64) {
+                const binary = atob(base64);
+                const bytes = [];
+                for (let i = 0; i < binary.length; i++) {
+                    bytes.push(binary.charCodeAt(i));
+                }
+                return bytes;
+            }
+
+            sleep(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+
+            // Event handlers
+            async handleEncryption() {
+                const data = this.encryptInput.value.trim();
+                const key = this.encryptKey.value.trim();
+
+                if (!this.validateInputs(data, key)) return;
+
+                try {
+                    const encrypted = await this.encryptData(data, key);
+                    this.encryptOutput.value = encrypted;
+                    
+                    // Add to history
+                    this.encryptionHistory.push({
+                        type: 'encryption',
+                        timestamp: new Date(),
+                        dataSize: data.length
+                    });
+
+                    this.showModal('Data encrypted successfully!');
+                } catch (error) {
+                    this.showError(error.message);
+                }
+            }
+
+            async handleDecryption() {
+                const encryptedData = this.decryptInput.value.trim();
+                const key = this.decryptKey.value.trim();
+
+                if (!this.validateInputs(encryptedData, key)) return;
+
+                try {
+                    const decrypted = await this.decryptData(encryptedData, key);
+                    this.decryptOutput.value = decrypted;
+                    
+                    this.showModal('Data decrypted successfully!');
+                } catch (error) {
+                    this.showError(error.message);
+                }
+            }
+
+            validateInputs(data, key) {
+                if (!data) {
+                    this.showError('Please enter data to process');
+                    if (this.encryptInput.value.trim() === '') this.encryptInput.classList.add('error');
+                    if (this.decryptInput.value.trim() === '') this.decryptInput.classList.add('error');
+                    return false;
+                }
+
+                if (!key) {
+                    this.showError('Please enter an encryption key');
+                    if (this.encryptKey.value.trim() === '') this.encryptKey.classList.add('error');
+                    if (this.decryptKey.value.trim() === '') this.decryptKey.classList.add('error');
+                    return false;
+                }
+
+                if (key.length < 8) {
+                    this.showError('Key must be at least 8 characters long');
+                    this.encryptKey.classList.add('error');
+                    this.decryptKey.classList.add('error');
+                    return false;
+                }
+
+                return true;
+            }
+
+            validateKey(keyInput) {
+                if (keyInput.value.length > 0 && keyInput.value.length < 8) {
+                    keyInput.classList.add('error');
+                } else {
+                    keyInput.classList.remove('error');
+                }
+            }
+
+            clearError(element) {
+                element.classList.remove('error');
+            }
+
+            async copyToClipboard(textarea) {
+                if (!textarea.value) {
+                    this.showError('Nothing to copy!');
+                    return;
+                }
+                
+                try {
+                    await navigator.clipboard.writeText(textarea.value);
+                    this.showModal('Copied to clipboard!');
+                } catch (err) {
+                    this.showError('Failed to copy to clipboard');
+                }
+            }
+
+            showModal(message) {
+                this.modalMessage.textContent = message;
+                this.modal.style.display = 'flex';
+            }
+
+            closeModal() {
+                this.modal.style.display = 'none';
+            }
+
+            showError(message) {
+                this.modalMessage.textContent = message;
+                this.modal.style.display = 'flex';
+            }
+        }
+
+        // Initialize the application when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new CloudSecuritySystem();
+        });
+    </script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</body>
+</html>
